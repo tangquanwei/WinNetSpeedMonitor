@@ -1,0 +1,4 @@
+#include "resource.h"
+
+// 图标资源
+IDI_ICON1 ICON "icon.ico"
