@@ -46,6 +46,9 @@ struct AppConfig {
     bool showDownload = true;
     std::wstring uploadPrefix = L"↑";
     std::wstring downloadPrefix = L"↓";
+
+    // 启动设置
+    bool autoStart = false;     // 开机自启
 };
 
 class ConfigManager {
@@ -71,6 +74,10 @@ public:
 
     // 更新窗口位置（用于保存拖动后的位置）
     void SetManualPosition(int x, int y);
+
+    // 开机自启管理
+    bool IsAutoStartEnabled();
+    void SetAutoStart(bool enable);
 
 private:
     // 解析颜色字符串 "R,G,B" -> COLORREF

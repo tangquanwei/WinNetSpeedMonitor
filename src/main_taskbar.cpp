@@ -315,6 +315,12 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
             AppendMenuW(hMenu, MF_STRING, 1, L"打开配置文件");
             AppendMenuW(hMenu, MF_STRING, 2, L"重新加载配置");
             AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
+            
+            // 开机自启选项
+            bool isAutoStart = g_pConfig ? g_pConfig->IsAutoStartEnabled() : false;
+            AppendMenuW(hMenu, MF_STRING | (isAutoStart ? MF_CHECKED : 0), 4, L"开机自启");
+            
+            AppendMenuW(hMenu, MF_SEPARATOR, 0, nullptr);
             AppendMenuW(hMenu, MF_STRING, 3, L"退出");
             
             int cmd = TrackPopupMenu(hMenu, TPM_RETURNCMD | TPM_NONOTIFY,
@@ -359,6 +365,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
                     break;
                 case 3: // 退出
                     PostQuitMessage(0);
+                    break;
+                case 4: // 开机自启
+                    if (g_pConfig) {
+                        g_pConfig->SetAutoStart(!isAutoStart);
+                    }
                     break;
             }
             return 0;

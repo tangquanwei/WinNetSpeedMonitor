@@ -1,20 +1,17 @@
-# NetSpeedMonitor - Windows 11 网络网速监控浮窗
+# NetSpeedMonitor - Windows 11 网络网速监控
 
-一个轻量级的 Windows 11 网络网速监控工具，以浮窗形式显示实时的上传/下载速度。
-
-![Preview](docs/preview.png)
+一个轻量级的 Windows 11 网络网速监控工具，在任务栏区域显示实时的上传/下载速度。
 
 ## 功能特性
 
 - ✅ 实时显示上传/下载速度
-- ✅ 半透明圆角浮窗设计
+- ✅ 任务栏区域显示（系统托盘左侧）
+- ✅ 圆角半透明窗口设计
 - ✅ 支持拖拽移动
-- ✅ 系统托盘图标
-- ✅ 可调节透明度
-- ✅ 支持置顶显示
+- ✅ 可配置颜色、字体、透明度
 - ✅ 支持开机自启动
 - ✅ 记忆窗口位置
-- ✅ 单实例运行
+- ✅ INI 配置文件
 
 ## 系统要求
 
@@ -67,20 +64,65 @@ cl /EHsc /O2 /MT /DUNICODE /D_UNICODE ^
 
 ## 使用说明
 
-### 浮窗操作
+### 操作方式
 
 | 操作 | 功能 |
 |------|------|
-| 左键拖拽 | 移动浮窗位置 |
+| 左键拖拽 | 移动窗口位置（自动保存） |
 | 右键点击 | 打开菜单 |
 
-### 菜单选项
+### 右键菜单
 
-- **显示浮窗** - 切换浮窗显示状态
-- **置顶显示** - 窗口始终在最前
-- **透明度** - 设置窗口透明度 (100%/80%/60%)
-- **开机自动启动** - 开机时自动运行
+- **打开配置文件** - 用记事本打开 config.ini
+- **重新加载配置** - 不重启程序应用新配置
+- **开机自启** - 切换开机启动（✓ 表示已启用）
 - **退出** - 退出程序
+
+## 配置文件
+
+程序首次运行时会在 EXE 同目录下生成 `config.ini` 配置文件。
+
+### 配置项说明
+
+```ini
+[Window]
+Width=110          # 窗口宽度
+Height=40          # 窗口高度
+CornerRadius=8     # 圆角半径
+Opacity=255        # 透明度 (0-255)
+
+[Colors]
+Upload=76,175,80       # 上传颜色 (R,G,B) 绿色
+Download=33,150,243    # 下载颜色 蓝色
+Background=32,32,32    # 背景色 深灰
+Border=64,64,64        # 边框色
+
+[Font]
+Name=Segoe UI      # 字体名称
+Size=14            # 字体大小
+SizeSmall=12       # 小字体大小
+
+[Update]
+Interval=1000      # 刷新间隔 (毫秒, 100-10000)
+
+[Position]
+Mode=auto          # 定位模式: auto(自动) / manual(手动)
+OffsetX=5          # 自动模式 X 偏移
+OffsetY=0          # 自动模式 Y 偏移
+ManualX=0          # 手动模式 X 坐标
+ManualY=0          # 手动模式 Y 坐标
+
+[Display]
+ShowUpload=1       # 显示上传速度 (0/1)
+ShowDownload=1     # 显示下载速度 (0/1)
+UploadPrefix=↑     # 上传前缀符号
+DownloadPrefix=↓   # 下载前缀符号
+```
+
+### 配置生效方式
+
+1. 右键点击窗口 → **"重新加载配置"**
+2. 或重启程序
 
 ## 项目结构
 
@@ -90,13 +132,11 @@ win_monitor/
 ├── README.md               # 项目说明
 ├── build.bat               # 快速编译脚本
 └── src/
-    ├── main.cpp            # 程序入口
+    ├── main_taskbar.cpp    # 程序入口（任务栏版本）
     ├── NetworkMonitor.h    # 网络监控类
     ├── NetworkMonitor.cpp
-    ├── FloatingWindow.h    # 浮窗类
-    ├── FloatingWindow.cpp
-    ├── TrayIcon.h          # 托盘图标类
-    ├── TrayIcon.cpp
+    ├── Config.h            # 配置管理类
+    ├── Config.cpp
     ├── resource.h          # 资源定义
     ├── Resource.rc         # 资源文件
     └── icon.ico            # 应用图标
@@ -104,10 +144,10 @@ win_monitor/
 
 ## 技术实现
 
-- **网络监控**: 使用 IP Helper API (`GetIfTable2`) 获取网络接口流量
-- **浮窗显示**: 使用 Win32 Layered Window + GDI+ 实现半透明圆角窗口
-- **系统托盘**: 使用 Shell_NotifyIcon 实现托盘图标和通知
-- **开机启动**: 通过注册表 `HKCU\...\Run` 实现
+- **网络监控**: 使用 IP Helper API (`GetIfTable`) 获取网络接口流量
+- **窗口显示**: 使用 Win32 Layered Window + GDI 实现半透明圆角窗口
+- **配置管理**: INI 文件 (`GetPrivateProfileString` / `WritePrivateProfileString`)
+- **开机启动**: 通过注册表 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 实现
 
 ## 性能指标
 
@@ -127,5 +167,4 @@ MIT License
 ### v1.0.0 (2026-02-06)
 - 初始版本发布
 - 支持实时网速监控
-- 支持系统托盘
 - 支持开机自启动

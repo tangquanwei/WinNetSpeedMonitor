@@ -164,3 +164,46 @@ void ConfigManager::WriteInt(const wchar_t* section, const wchar_t* key, int val
     swprintf_s(buf, L"%d", value);
     WritePrivateProfileStringW(section, key, buf, m_configPath.c_str());
 }
+
+// 开机自启相关
+static const wchar_t* AUTOSTART_REG_KEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+static const wchar_t* AUTOSTART_VALUE_NAME = L"NetSpeedMonitor";
+
+bool ConfigManager::IsAutoStartEnabled() {
+    HKEY hKey;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, AUTOSTART_REG_KEY, 0, KEY_READ, &hKey) != ERROR_SUCCESS) {
+        return false;
+    }
+    
+    wchar_t value[MAX_PATH];
+    DWORD size = sizeof(value);
+    DWORD type;
+    bool exists = (RegQueryValueExW(hKey, AUTOSTART_VALUE_NAME, nullptr, &type, 
+                                    (LPBYTE)value, &size) == ERROR_SUCCESS);
+    RegCloseKey(hKey);
+    
+    return exists;
+}
+
+void ConfigManager::SetAutoStart(bool enable) {
+    HKEY hKey;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, AUTOSTART_REG_KEY, 0, KEY_WRITE, &hKey) != ERROR_SUCCESS) {
+        return;
+    }
+    
+    if (enable) {
+        // 获取当前 EXE 路径
+        wchar_t exePath[MAX_PATH];
+        GetModuleFileNameW(nullptr, exePath, MAX_PATH);
+        
+        // 写入注册表
+        RegSetValueExW(hKey, AUTOSTART_VALUE_NAME, 0, REG_SZ, 
+                      (const BYTE*)exePath, (DWORD)((wcslen(exePath) + 1) * sizeof(wchar_t)));
+    } else {
+        // 删除注册表项
+        RegDeleteValueW(hKey, AUTOSTART_VALUE_NAME);
+    }
+    
+    RegCloseKey(hKey);
+    m_config.autoStart = enable;
+}
