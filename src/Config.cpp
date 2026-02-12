@@ -72,6 +72,9 @@ bool ConfigManager::Load() {
     m_config.uploadPrefix = ReadString(L"Display", L"UploadPrefix", L"↑");
     m_config.downloadPrefix = ReadString(L"Display", L"DownloadPrefix", L"↓");
 
+    // [Taskbar] 部分
+    m_config.embedInTaskbar = ReadInt(L"Taskbar", L"Embed", 1) != 0;
+
     return true;
 }
 
@@ -108,6 +111,9 @@ bool ConfigManager::Save() {
     WriteInt(L"Display", L"ShowDownload", m_config.showDownload ? 1 : 0);
     WriteString(L"Display", L"UploadPrefix", m_config.uploadPrefix.c_str());
     WriteString(L"Display", L"DownloadPrefix", m_config.downloadPrefix.c_str());
+
+    // [Taskbar] 部分
+    WriteInt(L"Taskbar", L"Embed", m_config.embedInTaskbar ? 1 : 0);
 
     return true;
 }

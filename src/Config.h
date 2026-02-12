@@ -47,6 +47,9 @@ struct AppConfig {
     std::wstring uploadPrefix = L"↑";
     std::wstring downloadPrefix = L"↓";
 
+    // 嵌入任务栏设置
+    bool embedInTaskbar = true;  // true=嵌入任务栏, false=浮动窗口
+
     // 启动设置
     bool autoStart = false;     // 开机自启
 };
